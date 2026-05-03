@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hospital Dashboard</title>
+  <link rel="stylesheet" href="hospital.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <h2>🏥 Hospital Dashboard</h2>
+
+    <div style="display: flex; align-items: center;">
+      <span id="welcomeMsg"
+        style="margin-right: 20px; font-weight: bold; font-size: 15px; color: #1e3a8a; background: #e0e7ff; padding: 6px 14px; border-radius: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></span>
+      <a href="accidenthistory.html?role=hospital" class="history-btn"
+        style="background: #2563eb; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; margin-right: 10px; font-weight: 600;">📄
+        Accident History</a>
+      <a href="#" class="logout" onclick="logout()">Logout</a>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <section class="info-grid">
+      <div class="info-card" style="border-left: 5px solid #2563eb;">
+        <h3>🚨 Total Live</h3>
+        <p id="countLive" style="font-size: 24px; font-weight: bold; margin-top: 10px;">0</p>
+      </div>
+      <div class="info-card" style="border-left: 5px solid #dc2626;">
+        <h3>🔴 Severe Cases</h3>
+        <p id="countSevere" style="font-size: 24px; font-weight: bold; margin-top: 10px;">0</p>
+      </div>
+      <div class="info-card" style="border-left: 5px solid #f59e0b;">
+        <h3>🟡 Moderate Cases</h3>
+        <p id="countModerate" style="font-size: 24px; font-weight: bold; margin-top: 10px;">0</p>
+      </div>
+      <div class="info-card" style="border-left: 5px solid #16a34a;">
+        <h3>✅ Completed Today</h3>
+        <p id="countCompleted" style="font-size: 24px; font-weight: bold; margin-top: 10px;">0</p>
+      </div>
+    </section>
+
+    <section class="info-card" style="margin-bottom: 30px; padding: 0; background: transparent; box-shadow: none;">
+      <h3 style="margin-bottom: 15px;">🗺️ Live Accident Map</h3>
+      <iframe id="liveMap" width="100%" height="300"
+        style="border:0; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);" loading="lazy" allowfullscreen
+        src="https://maps.google.com/maps?q=Munnar&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+    </section>
+
+    <section class="table-section" style="margin-bottom: 30px;">
+      <h3>📋 Live Accidents</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Accident ID</th>
+            <th>Location</th>
+            <th>Severity</th>
+            <th>Date & Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="liveAccidentsTable"></tbody>
+      </table>
+    </section>
+
+
+
+  </main>
+
+  <script>
+    // 🔐 Role protection
+    if (localStorage.getItem('userRole') !== 'hospital') {
+      alert("Unauthorized! Please login first.");
+      window.location.href = 'login.html';
+    } else {
+      const username = localStorage.getItem('loggedInUser');
+      document.getElementById('welcomeMsg').innerText = "👋 Welcome, " + (username || "Hospital");
+    }
+
+    // 🚪 Logout
+    function logout() {
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('loggedInUser');
+      window.location.href = 'login.html';
+    }
+
+    // 🕒 Format time from 24-hour string to 12-hour format
+    function formatTime12Hour(timeStr) {
+      if (!timeStr) return "-";
+      const [h, m, s] = timeStr.split(":");
+      let hour = parseInt(h);
+      const ampm = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12 || 12;
+      return `${hour}:${m} ${ampm}`;
+    }
+
+    // ✅ Load accidents into hospital table
+    async function loadAccidents() {
+      try {
+        const response = await fetch("http://127.0.0.1:5000/api/accidents");
+        const data = await response.json();
+
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        const hospitalAccidents = data.filter(acc => acc.assigned_hospital_id === loggedInUser);
+
+        let countLive = 0;
+        let countSevere = 0;
+        let countModerate = 0;
+        let countCompleted = 0;
+
+        const liveTable = document.getElementById("liveAccidentsTable");
+        liveTable.innerHTML = "";
+
+        const todayDate = new Date().toISOString().split('T')[0];
+
+        // Find the first live accident with coordinates to set the map
+        const firstLiveMapAcc = hospitalAccidents.find(a => a.status !== 'completed' && a.latitude && a.longitude);
+        if (firstLiveMapAcc) {
+          document.getElementById('liveMap').src = `https://maps.google.com/maps?q=${firstLiveMapAcc.latitude},${firstLiveMapAcc.longitude}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+        } else if (hospitalAccidents.length > 0 && hospitalAccidents[0].location) {
+          document.getElementById('liveMap').src = `https://maps.google.com/maps?q=${encodeURIComponent(hospitalAccidents[0].location + ', Munnar')}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+        } else {
+          document.getElementById('liveMap').src = `https://maps.google.com/maps?q=Munnar&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+        }
+
+        hospitalAccidents.forEach(acc => {
+          const dateStr = acc.date ?? "-";
+          const timeStr = formatTime12Hour(acc.time);
+          const currentStatus = acc.status || 'pending';
+
+          let actionButtons = "";
+          if (currentStatus === 'pending') {
+            actionButtons = `<button class="view-btn" onclick="updateStatus(${acc.id}, 'ambulance_dispatched')" style="background: #f59e0b; margin-bottom: 4px; display: block; width: 100%;">Mark Ambulance Dispatched</button>`;
+          } else if (currentStatus === 'ambulance_dispatched') {
+            actionButtons = `<button class="view-btn" onclick="updateStatus(${acc.id}, 'action_taken')" style="background: #2563eb; margin-bottom: 4px; display: block; width: 100%;">Mark Action Taken</button>`;
+          } else if (currentStatus === 'action_taken') {
+            actionButtons = `<button class="view-btn" onclick="updateStatus(${acc.id}, 'completed')" style="background: #16a34a; margin-bottom: 4px; display: block; width: 100%;">Mark Completed</button>`;
+          }
+
+          const mapLink = acc.latitude && acc.longitude
+            ? `<a href="https://www.google.com/maps?q=${acc.latitude},${acc.longitude}" target="_blank" style="color: #2563eb; text-decoration: underline;">${acc.location}</a>`
+            : acc.location;
+
+          const row = `
+            <tr>
+              <td>${acc.id}</td>
+              <td>${mapLink}</td>
+              <td>
+                <span class="severity ${acc.severity.toLowerCase()}">
+                  ${acc.severity}
+                </span>
+              </td>
+              <td>${dateStr} <br> <small style="color: #666;">${timeStr}</small></td>
+              <td><span class="severity" style="background: #4b5563; text-transform: capitalize;">${currentStatus.replace('_', ' ')}</span></td>
+              <td>
+                ${actionButtons}
+                <button type="button" class="view-btn" onclick="viewAccident(${acc.id}, 'hospital')" style="background: #6b7280; width: 100%;">View Details</button>
+              </td>
+            </tr>
+          `;
+
+          if (currentStatus === 'completed') {
+            if (dateStr === todayDate) countCompleted++;
+          } else {
+            countLive++;
+            if (acc.severity.toLowerCase() === 'severe') countSevere++;
+            if (acc.severity.toLowerCase() === 'moderate') countModerate++;
+            liveTable.innerHTML += row;
+          }
+        });
+
+        document.getElementById("countLive").innerText = countLive;
+        document.getElementById("countSevere").innerText = countSevere;
+        document.getElementById("countModerate").innerText = countModerate;
+        document.getElementById("countCompleted").innerText = countCompleted;
+
+      } catch (error) {
+        console.error("Error loading accidents:", error);
+      }
+    }
+
+    async function updateStatus(id, newStatus) {
+      try {
+        const response = await fetch(`http://127.0.0.1:5000/api/accidents/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+
+        if (response.ok) {
+          loadAccidents();
+        } else {
+          alert("Failed to update status");
+        }
+      } catch (error) {
+        console.error("Error updating status:", error);
+        alert("Error updating status");
+      }
+    }
+
+    // 🔍 Navigate to accident details
+    function viewAccident(id, role) {
+      window.location.href =
+        "accidentdetails.html?id=" + id + "&role=" + role;
+    }
+
+    // 🚀 Auto load
+    loadAccidents();
+  </script>
+
+</body>
+
+</html>

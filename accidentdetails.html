@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Accident Details - AcciTrack</title>
+  <link rel="stylesheet" href="accidentdetails.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <h2>📌 Accident Details</h2>
+    <button onclick="goBack()" class="back-btn">⬅ Back</button>
+  </header>
+
+  <main class="dashboard">
+    <section class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Accident ID</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Location</th>
+            <th>Severity</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody id="accidentTableBody">
+          <!-- Accident details will be injected here -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // 🔍 Get query parameter
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    // 🕒 Convert 24-hour time string to 12-hour format
+    function formatTime12Hour(timeStr) {
+      if (!timeStr) return "-";
+      const [h, m, s] = timeStr.split(":");
+      let hour = parseInt(h);
+      const ampm = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12 || 12;
+      return `${hour}:${m} ${ampm}`;
+    }
+
+    // 📡 Load accident detail
+    async function loadAccidentDetail() {
+      const id = getQueryParam("id");
+
+      if (!id) {
+        alert("No accident ID provided in URL!");
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://127.0.0.1:5000/api/accidents/${id}`);
+
+        if (!response.ok) {
+          throw new Error("Accident not found on server");
+        }
+
+        const acc = await response.json();
+        const tableBody = document.getElementById("accidentTableBody");
+
+        const dateStr = acc.date ?? "-";
+        const timeStr = formatTime12Hour(acc.time);
+
+        tableBody.innerHTML = `
+      <tr>
+        <td>${acc.id}</td>
+        <td>${dateStr}</td>
+        <td>${timeStr}</td>
+        <td>${acc.location}</td>
+        <td>
+          <span class="severity ${(acc.severity || 'unknown').toLowerCase()}">
+            ${acc.severity || 'Unknown'}
+          </span>
+        </td>
+        <td>${acc.status ?? "N/A"}</td>
+      </tr>
+    `;
+
+      } catch (error) {
+        console.error("Error loading accident details:", error);
+        document.getElementById("accidentTableBody").innerHTML =
+          `<tr>
+        <td colspan="6" style="color:red; text-align:center;">
+          Failed to load data. Ensure Flask is running.
+        </td>
+      </tr>`;
+      }
+    }
+
+    // 🔙 Back button
+    function goBack() {
+      window.history.back();
+    }
+
+    // 🚀 Auto load
+    loadAccidentDetail();
+  </script>
+
+</body>
+
+</html>

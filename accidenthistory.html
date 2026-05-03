@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Accident History</title>
+  <link rel="stylesheet" href="accidenthistory.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <h2>📚 Accident History</h2>
+    <button class="back" onclick="goBack()">⬅ Back</button>
+  </header>
+
+  <main class="dashboard">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Accident ID</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Severity</th>
+          <th>Outcome</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody"></tbody>
+    </table>
+
+  </main>
+
+  <script>
+    // ✅ Detect role from URL
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get("role") || "police";
+
+    // 🔙 Back navigation
+    function goBack() {
+      if (role === "hospital") {
+        window.location.href = "hospital.html";
+      } else {
+        window.location.href = "police.html";
+      }
+    }
+
+    // 🕒 Convert 24-hour time string to 12-hour format
+    function formatTime12Hour(timeStr) {
+      if (!timeStr) return "-";
+      const [h, m, s] = timeStr.split(":");
+      let hour = parseInt(h);
+      const ampm = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12 || 12;
+      return `${hour}:${m} ${ampm}`;
+    }
+
+    // 📡 Load accident history
+    async function loadHistory() {
+      try {
+        const response = await fetch("http://127.0.0.1:5000/api/accidents");
+        const data = await response.json();
+
+        const tableBody = document.getElementById("historyTableBody");
+        tableBody.innerHTML = "";
+
+        data.forEach(acc => {
+          const dateStr = acc.date ?? "-";
+          const timeStr = formatTime12Hour(acc.time);
+
+          const row = `
+        <tr>
+          <td>#A${acc.id}</td>
+          <td>${dateStr}</td>
+          <td>${timeStr}</td>
+          <td>${acc.location}</td>
+          <td>
+            <span class="severity ${(acc.severity || 'unknown').toLowerCase()}">
+              ${acc.severity || 'Unknown'}
+            </span>
+          </td>
+          <td>${acc.status ?? "Resolved"}</td>
+          <td>
+            <button type="button" class="view-btn" onclick="viewAccident(${acc.id})">
+              View
+            </button>
+          </td>
+        </tr>
+      `;
+          tableBody.innerHTML += row;
+        });
+
+      } catch (error) {
+        console.error("History load error:", error);
+        document.getElementById("historyTableBody").innerHTML =
+          `<tr>
+        <td colspan="7" style="color:red; text-align:center;">
+          Failed to load accident history.
+        </td>
+      </tr>`;
+      }
+    }
+
+    // 🔍 Navigate to details
+    function viewAccident(id) {
+      window.location.href = `accidentdetails.html?id=${id}&role=${role}`;
+    }
+
+    // 🚀 Auto load
+    loadHistory();
+  </script>
+
+</body>
+
+</html>

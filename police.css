@@ -1,0 +1,115 @@
+/* ---------- GENERAL ---------- */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+/* ---------- HEADER ---------- */
+.topbar {
+  background-color: #1f4e79;
+  color: #fff;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-buttons a {
+  text-decoration: none;
+  color: #fff;
+  margin-left: 10px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background-color: #3b78c4;
+  transition: 0.2s;
+}
+
+.nav-buttons a:hover {
+  background-color: #2b5d91;
+}
+
+/* ---------- MAIN DASHBOARD ---------- */
+.dashboard-container {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.card {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.map-box {
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-style: italic;
+  border: 2px dashed #ccc;
+}
+
+/* ---------- TABLE ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+thead {
+  background-color: #1f4e79;
+  color: #fff;
+}
+
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+tr:hover {
+  background-color: #f1f1f1;
+  cursor: pointer;
+}
+
+/* ---------- SEVERITY LABELS ---------- */
+.severity.moderate {
+  color: #856404;
+  background-color: #fff3cd;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.severity.severe {
+  color: #721c24;
+  background-color: #f8d7da;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+/* ---------- BUTTON ---------- */
+button.view-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #1f4e79;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button.view-btn:hover {
+  background-color: #3b78c4;
+}

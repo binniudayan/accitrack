@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcciTrack | Secure Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0b1426;
+            --accent-blue: #3b82f6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Replicating the dark map/mesh background vibe */
+            background: radial-gradient(circle at center, #1e3a8a 0%, #020617 100%);
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            padding: 50px 45px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .logo-area h1 {
+            font-weight: 800;
+            font-size: 32px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #fff;
+        }
+
+        .tagline {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            margin: 15px 0 40px 0;
+            line-height: 1.6;
+            text-transform: uppercase;
+        }
+
+        /* Input Styling */
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px 16px 16px 52px;
+            color: #fff;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Submit Button */
+        .btn-authorize {
+            width: 100%;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-authorize:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .forgot-link {
+            display: block;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: #fff;
+        }
+
+        /* Footer / Status */
+        .status-footer {
+            margin-top: 40px;
+            font-size: 11px;
+            color: #475569;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pulse-dot {
+            height: 8px;
+            width: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.7;
+            }
+
+            70% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.95);
+                opacity: 0.7;
+            }
+        }
+
+        #error-msg {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="logo-area">
+            <h1>AcciTrack 🚨</h1>
+            <p class="tagline">Tracking Accidents in Real-Time.<br>Saving Seconds That Matter. ⏳</p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); handleLogin();">
+            <div class="input-group">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" id="username" placeholder="Enter Username" required>
+            </div>
+
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-authorize">
+                Authorize Sign In <i class="fa-solid fa-arrow-right-long"></i>
+            </button>
+        </form>
+
+        <a href="#" class="forgot-link">Forgot Password?</a>
+        <p id="error-msg">⚠️ Invalid access credentials.</p>
+
+        <div class="status-footer">
+            <span>Secure Authority Portal © 2026</span>
+            <span><span class="pulse-dot"></span> Real-Time Connected</span>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const userValue = document.getElementById('username').value;
+            const passValue = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.querySelector('.btn-authorize');
+
+            errorMsg.style.display = 'none';
+            btn.innerHTML = 'Authenticating... <i class="fa-solid fa-spinner fa-spin"></i>';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: userValue, password: passValue })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('userRole', result.role);
+                    localStorage.setItem('loggedInUser', result.username);
+                    window.location.href = result.role === 'police' ? 'police.html' : 'hospital.html';
+                } else {
+                    errorMsg.style.display = 'block';
+                    btn.innerHTML = 'Authorize Sign In <i class="fa-solid fa-arrow-right-long"></i>';
+                }
+            } catch (error) {
+                console.error("Login Error:", error);
+                alert("Server connection failed.");
+                btn.innerHTML = 'Authorize Sign In <i class="fa-solid fa-arrow-right-long"></i>';
+            }
+        }
+    </script>
+</body>
+
+</html>

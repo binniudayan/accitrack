@@ -1,0 +1,75 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+}
+
+.header {
+  background-color: #1f4e79;
+  color: #fff;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #3b78c4;
+  color: #fff;
+  cursor: pointer;
+}
+
+.dashboard {
+  padding: 20px;
+}
+
+.card {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background-color: #34495e;
+  color: #fff;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+  background-color: #f1f6fc;
+}
+
+.severity {
+  padding: 4px 10px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: bold;
+  display: inline-block;
+}
+
+/* Severity colors */
+.severity.moderate {
+  background-color: #ff9800;
+  /* orange */
+}
+
+.severity.severe {
+  background-color: #dc3545;
+  /* red */
+}
